@@ -58,6 +58,8 @@ docker compose run --rm api pytest
 
 ## Find matching jobs
 
+Choose **Prepare application** on a job result to generate an editable ATS-friendly CV, a cover letter, and a professional email from your saved profile and the job description. Add the full description when the board provides a preview. The app checks for a recruiting contact explicitly listed in the posting and provides a targeted LinkedIn search when you need to verify the recruiter. Download the two Word files and attach them to the email draft in your email app.
+
 1. Open **My CV**, select either language version of your PDF, click **Read CV**, and save the reviewed profile.
 2. Open **Find jobs**, choose a role and location, and search. The defaults are Tunisia, local and remote roles, and a filter for early-career opportunities.
 3. Open a listing on its source or use **Track job** to fill the existing opportunity form. Enter the employer if the source did not provide it, then add the opportunity.
