@@ -6,7 +6,7 @@ Cloudtrail is an MIT-licensed job search workspace. It imports text-based PDF an
 
 Set `PUBLIC_SIGNUP=true` to enable individual accounts and sign-up. Set `SECURE_SESSION_COOKIE=true` on an HTTPS deployment. Use a fresh PostgreSQL database for hosting this edition separately from a personal deployment. Accounts use usernames and passwords and have no password recovery flow. Each user has a private profile and tracker.
 
-Users review the suggested job title and can add a location. Saving the CV automatically opens and runs the job search. Jobicy, Himalayas, and We Work Remotely supply remote listings in the dashboard. The named job boards open keyword searches for local jobs. Public mode excludes the operator’s private email alerts and Brave credentials from member searches.
+Users review the suggested job title and can add a location. Saving the CV automatically searches remote feeds, a limited public index of Tanitjobs and Welcome to the Jungle listings, and the member’s synced job alerts. No Brave key is required. Public mode excludes the operator’s mailbox and Brave credentials.
 
 Starter modular monolith:
 - React + TypeScript + Vite
@@ -53,12 +53,22 @@ docker compose run --rm api pytest
 1. Choose **My CV**. Upload either CV, click **Read CV**, and check the skills. With an existing profile, choose **Edit profile** to skip the upload.
 2. Confirm the job title, optionally choose a location, and click **Save profile & find jobs**. Find jobs opens and searches automatically. Return to **My CV** and reload to check that the saved profile persists.
 3. Choose **Find jobs**, then **Try a sample match**. The app ranks a sample DevOps listing against the saved CV and highlights matching skills. This works without a mailbox or a search API key.
-4. Choose **Search jobs** for live sources. With no mailbox or Brave configuration, the four major boards offer direct search links and Jobicy searches remote listings.
+4. Choose **Search jobs** to refresh. Board links open the original searches. Indexed titles and locations are inferred from public posting URLs and may be incomplete. Only part of the Welcome to the Jungle index is checked. Verify eligibility, dates and employer details on the original site.
 5. Use **Track job** on a listing or **My tracker → Add a job** to try tracking a posting. Reload the tab to confirm the saved job remains in the list.
 
 ## Find matching jobs
 
-Choose **Prepare application** on a job result to generate an editable ATS-friendly CV, a cover letter, and a professional email from your saved profile and the job description. Add the full description when the board provides a preview. The app checks for a recruiting contact explicitly listed in the posting and provides a targeted LinkedIn search when you need to verify the recruiter. Download the two Word files and attach them to the email draft in your email app.
+Choose **Prepare application** and paste missing job details. Cloudtrail looks for published recruiting addresses in the description and structured job details on supported public pages. Verify any suggested recipient. If there is no email, enter a verified address or use the original application form.
+
+Review the one-page CV selection, letter and message. The PDF layout uses embedded Latin fonts. The editor may omit items from long profiles to fit one page. Oversized edits must be shortened before export. Editable Word copies can paginate differently. **Download draft + 2 PDFs** produces an unsent .eml file containing your current edits. Open it in a compatible desktop client and use Edit as new if needed. Cloudtrail has no send action.
+
+### Optional Gmail sync for public accounts
+
+1. Create job alerts on your boards, including LinkedIn and Indeed. In Gmail, apply the label **JobAlerts** to alert emails and set filters for future alerts.
+2. In **Find jobs → Connect Gmail**, generate a private script, replace the default code in a private [Apps Script project](https://script.google.com/home/projects/create), save and run **install** once. Review the script and Google permissions before authorizing. GmailApp requests broad Gmail access. Never share this script or its embedded connection token. No Gmail password is entered into Cloudtrail.
+3. Select **Check sync**, then save your CV or search again. Every 15 minutes the script checks up to 30 labeled threads from the past 14 days. It shares only recognizable job links and titles with Cloudtrail. Up to 150 links are stored per account, replaced on sync and removed on disconnect. Alerts reflect each board’s own location filters. Opaque tracking links may be unavailable.
+4. Select **Create Gmail draft** after reviewing your application. The script checks every minute. A single pending draft is held in server memory for up to five minutes and removed when claimed. A restart or script failure can lose it. Check Gmail Drafts before retrying. This optional queue is intended for a single web worker. Google quotas and hosting limits apply.
+5. Disconnect in Cloudtrail to invalidate the token. Delete the script and revoke permissions in Google to remove access. Run **refreshAlerts** for an immediate import or **stopSync** to stop the timer.
 
 1. Open **My CV**, select either language version of your PDF, click **Read CV**, and save the reviewed profile.
 2. Open **Find jobs**, choose a role and location, and search. The defaults are Tunisia, local and remote roles, and a filter for early-career opportunities.
@@ -68,7 +78,7 @@ The ranking rewards relevant titles, junior or graduate signals, and recognized 
 
 Jobicy supplies recent remote listings through its [public API](https://jobicy.com/jobs-rss-feed). Remote eligibility is screened against the work base using the source’s location labels. Check the employer’s location requirements before applying.
 
-### Use the four boards without a Brave key
+### Private deployments with IMAP
 
 1. Create email job alerts for your target roles and locations on [LinkedIn](https://www.linkedin.com/help/linkedin/answer/a511279/job-alerts-on-linkedin?lang=en), [Indeed](https://www.indeed.com/help/job-seekers/articles/204488890-starting-stopping-and-managing-job-alerts), [Tanitjobs](https://www.tanitjobs.com/aide-candidat/alertes-emploi), and [Welcome to the Jungle](https://help.welcometothejungle.com/en/how-to-optimize-your-job-search-by-activating-alerts). Send them to one mailbox.
 2. Create a top-level mail folder or Gmail label called `JobAlerts`. Use email rules to put the four boards' job alerts there automatically. If using Gmail, keep the label visible in IMAP.
