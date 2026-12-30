@@ -6,7 +6,7 @@ Cloudtrail is an MIT-licensed job search workspace. It imports text-based PDF an
 
 Set `PUBLIC_SIGNUP=true` to enable individual accounts and sign-up. Set `SECURE_SESSION_COOKIE=true` on an HTTPS deployment. Use a fresh PostgreSQL database for hosting this edition separately from a personal deployment. Accounts use usernames and passwords and have no password recovery flow. Each user has a private profile and tracker.
 
-Users can save their skills, confirm or change a suggested job title, enter a location, and search. Jobicy supplies remote listings in the dashboard. The named job boards open keyword searches. Public mode excludes the operator’s private email alerts and Brave credentials from member searches.
+Users review the suggested job title and can add a location. Saving the CV automatically opens and runs the job search. Jobicy, Himalayas, and We Work Remotely supply remote listings in the dashboard. The named job boards open keyword searches for local jobs. Public mode excludes the operator’s private email alerts and Brave credentials from member searches.
 
 Starter modular monolith:
 - React + TypeScript + Vite
@@ -51,7 +51,7 @@ docker compose run --rm api pytest
 ## Test the CV and matching flow
 
 1. Choose **My CV**. Upload either CV, click **Read CV**, and check the skills. With an existing profile, choose **Edit profile** to skip the upload.
-2. Click **Save profile**. Look for the green confirmation, the updated timestamp, and the saved skills. Reload the tab and check that the profile is still there.
+2. Confirm the job title, optionally choose a location, and click **Save profile & find jobs**. Find jobs opens and searches automatically. Return to **My CV** and reload to check that the saved profile persists.
 3. Choose **Find jobs**, then **Try a sample match**. The app ranks a sample DevOps listing against the saved CV and highlights matching skills. This works without a mailbox or a search API key.
 4. Choose **Search jobs** for live sources. With no mailbox or Brave configuration, the four major boards offer direct search links and Jobicy searches remote listings.
 5. Use **Track job** on a listing or **My tracker → Add a job** to try tracking a posting. Reload the tab to confirm the saved job remains in the list.
