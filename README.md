@@ -51,7 +51,7 @@ docker compose run --rm api pytest
 ## Test the CV and matching flow
 
 1. Choose **My CV**. Upload either CV, click **Read CV**, and check the skills. With an existing profile, choose **Edit profile** to skip the upload.
-2. Confirm the job title, optionally choose a location, and click **Save profile & find jobs**. Find jobs opens and searches automatically. Return to **My CV** and reload to check that the saved profile persists.
+2. Confirm the job title, select up to five countries and optionally choose **Years of experience**. Click **Save profile & find jobs**. The search opens automatically. These preferences are part of your saved profile. Changes on **Find jobs** apply to the current search only.
 3. Choose **Find jobs**, then **Try a sample match**. The app ranks a sample DevOps listing against the saved CV and highlights matching skills. This works without a mailbox or a search API key.
 4. Choose **Search jobs** to refresh. Board links open the original searches. Indexed titles and locations are inferred from public posting URLs and may be incomplete. Only part of the Welcome to the Jungle index is checked. Verify eligibility, dates and employer details on the original site.
 5. Use **Track job** on a listing or **My tracker → Add a job** to try tracking a posting. Reload the tab to confirm the saved job remains in the list.
@@ -73,10 +73,12 @@ When Tanitjobs is unavailable, the app can use a dated public job URL index for 
 5. Disconnect in Cloudtrail to invalidate the token. Delete the script and revoke permissions in Google to remove access. Run **refreshAlerts** for an immediate import or **stopSync** to stop the timer.
 
 1. Open **My CV**, select either language version of your PDF, click **Read CV**, and save the reviewed profile.
-2. Open **Find jobs**, choose a role and location, and search. The defaults are Tunisia, local and remote roles, and a filter for early-career opportunities.
+2. Open **Find jobs**, choose a role and countries, and search. New profiles start with Tunisia, local and remote roles and any experience. **Worldwide** is optional. Use **Add country** for additional destinations. For remote roles, each selected country is a possible work base.
 3. Open a listing on its source or use **Track job** to fill the existing opportunity form. Enter the employer if the source did not provide it, then add the opportunity.
 
-The ranking rewards relevant titles, junior or graduate signals, and recognized skills shared with the saved profile. It omits internships and, by default, roles with clear seniority or higher experience requirements. Review listings marked **Level unclear** individually. The score is a relative fit score.
+Choose **0 years · First job** for a first job or enter the years you have. The app checks minimum requirements in the available text, using the lower bound of a range. For example, two years qualifies for a 2–4 year minimum. For 0–2 years, senior titles without a stated minimum are filtered out. To see only explicit requirements, turn off **Include jobs with no stated minimum**. Extraction is approximate, especially with title-only listings. The ranking rewards relevant titles, junior signals and shared skills. Internships are excluded. The score is a relative fit score.
+
+Country coverage varies by source. Public posting URLs may identify only a city. For alerts with no identifiable country, use **Include email alerts with an unconfirmed country**. Check the original post for work authorization, location, and experience requirements.
 
 Jobicy supplies recent remote listings through its [public API](https://jobicy.com/jobs-rss-feed). Remote eligibility is screened against the work base using the source’s location labels. Check the employer’s location requirements before applying.
 
