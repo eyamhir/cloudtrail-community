@@ -1,0 +1,109 @@
+# Cloudtrail
+
+Cloudtrail is an MIT-licensed job search workspace. It imports text-based PDF and DOCX CVs, compares saved skills to listings, and searches by any job title entered by the user.
+
+## Public accounts
+
+Set `PUBLIC_SIGNUP=true` to enable individual accounts and sign-up. Set `SECURE_SESSION_COOKIE=true` on an HTTPS deployment. Use a fresh PostgreSQL database for hosting this edition separately from a personal deployment. Accounts use usernames and passwords and have no password recovery flow. Each user has a private profile and tracker.
+
+Users can save their skills, confirm or change a suggested job title, enter a location, and search. Jobicy supplies remote listings in the dashboard. The named job boards open keyword searches. Public mode excludes the operator’s private email alerts and Brave credentials from member searches.
+
+Starter modular monolith:
+- React + TypeScript + Vite
+- FastAPI + SQLAlchemy
+- PostgreSQL
+- Docker Compose
+- Pytest API tests
+- Explicit approval endpoint; no email or external form submission is implemented
+
+## Run on Windows
+
+Prerequisites: Docker Desktop for Windows, running with Linux containers.
+
+1. Extract this folder and open PowerShell in it.
+2. Create `.env` from the example:
+
+   ```powershell
+   Copy-Item .env.example .env
+   ```
+
+3. Edit `.env`: change `POSTGRES_PASSWORD`, and make the password in `DATABASE_URL` match it.
+4. Start the stack:
+
+   ```powershell
+   docker compose up --build
+   ```
+
+5. Open:
+   - Dashboard: http://localhost:5173
+   - API docs: http://localhost:8000/docs
+   - Health check: http://localhost:8000/health
+
+Stop with Ctrl+C, then `docker compose down`.
+To also delete the local database volume, use `docker compose down -v` (this permanently deletes its data).
+
+## Tests
+
+```powershell
+docker compose run --rm api pytest
+```
+
+## Test the CV and matching flow
+
+1. Choose **My CV**. Upload either CV, click **Read CV**, and check the skills. With an existing profile, choose **Edit profile** to skip the upload.
+2. Click **Save profile**. Look for the green confirmation, the updated timestamp, and the saved skills. Reload the tab and check that the profile is still there.
+3. Choose **Find jobs**, then **Try a sample match**. The app ranks a sample DevOps listing against the saved CV and highlights matching skills. This works without a mailbox or a search API key.
+4. Choose **Search jobs** for live sources. With no mailbox or Brave configuration, the four major boards offer direct search links and Jobicy searches remote listings.
+5. Use **Track job** on a listing or **My tracker → Add a job** to try tracking a posting. Reload the tab to confirm the saved job remains in the list.
+
+## Find matching jobs
+
+1. Open **My CV**, select either language version of your PDF, click **Read CV**, and save the reviewed profile.
+2. Open **Find jobs**, choose a role and location, and search. The defaults are Tunisia, local and remote roles, and a filter for early-career opportunities.
+3. Open a listing on its source or use **Track job** to fill the existing opportunity form. Enter the employer if the source did not provide it, then add the opportunity.
+
+The ranking rewards relevant titles, junior or graduate signals, and recognized skills shared with the saved profile. It omits internships and, by default, roles with clear seniority or higher experience requirements. Review listings marked **Level unclear** individually. The score is a relative fit score.
+
+Jobicy supplies recent remote listings through its [public API](https://jobicy.com/jobs-rss-feed). Remote eligibility is screened against the work base using the source’s location labels. Check the employer’s location requirements before applying.
+
+### Use the four boards without a Brave key
+
+1. Create email job alerts for your target roles and locations on [LinkedIn](https://www.linkedin.com/help/linkedin/answer/a511279/job-alerts-on-linkedin?lang=en), [Indeed](https://www.indeed.com/help/job-seekers/articles/204488890-starting-stopping-and-managing-job-alerts), [Tanitjobs](https://www.tanitjobs.com/aide-candidat/alertes-emploi), and [Welcome to the Jungle](https://help.welcometothejungle.com/en/how-to-optimize-your-job-search-by-activating-alerts). Send them to one mailbox.
+2. Create a top-level mail folder or Gmail label called `JobAlerts`. Use email rules to put the four boards' job alerts there automatically. If using Gmail, keep the label visible in IMAP.
+3. Add these settings to the project's `.env`. For Gmail, use a [Google app password](https://support.google.com/mail/answer/185833), which requires 2-Step Verification and may be unavailable for some accounts. For another provider, use its TLS IMAP hostname and supported app credential.
+
+   ```dotenv
+   JOB_ALERT_IMAP_HOST=imap.gmail.com
+   JOB_ALERT_IMAP_USER=your_email_address
+   JOB_ALERT_IMAP_PASSWORD=your_mail_app_password
+   JOB_ALERT_IMAP_FOLDER=JobAlerts
+   ```
+
+4. Reload the API with `docker compose up -d --force-recreate api`, then click **Search jobs**. The app checks up to ten alerts per board from the last 14 days and ranks recognizable posting links and available snippets against the saved CV. The alert's location and work-mode settings determine which regions it covers. Some emails contain only a search link or use an opaque tracking URL. Those won't yield individual results.
+
+The app opens the configured folder read-only and does not follow tracking links or save email bodies to the database. Keep the mail credential in `.env`. Search runs when requested in the dashboard.
+
+As an alternative, set `BRAVE_SEARCH_API_KEY` in `.env` and leave `JOB_ALERT_IMAP_USER` empty to rank indexed postings via the [Brave Search API](https://api-dashboard.search.brave.com/documentation/quickstart). Each search can use up to four Brave requests. Indexed listings can be incomplete or expired.
+
+The dashboard also supports manual opportunity entry and review approval.
+
+The development API uses `create_all` to initialize tables. Add Alembic migrations before evolving the schema or deploying to production.
+
+## Hosted deployment on Render
+
+The root Dockerfile serves the frontend and API from one origin. The Render Blueprint uses a free web service and a free private PostgreSQL instance. Render allows one free database per workspace, and it expires after 30 days. [Render free plan limits](https://render.com/docs/free)
+
+1. Connect a copy of this repository in [Render Blueprints](https://dashboard.render.com/blueprints). The root configuration is `render.yaml`.
+2. The Blueprint enables public sign-up and HTTPS session cookies. Render supplies the HTTPS URL and PostgreSQL connection string.
+3. Open the Render URL and create an account. Follow the test flow above. The hosted database starts empty. For a single-user deployment, disable public sign-up, configure the default `cloudtrail` login and a private password of at least 16 characters, and configure optional job sources in Render's Environment settings.
+
+Do not commit `.env`, CVs, database copies, or mail credentials. The root `.dockerignore` excludes these from the production build context.
+
+## Security
+
+- `.env` is ignored by Git; only placeholders belong in `.env.example`.
+- The AI key is not used in this milestone.
+- No email sender or browser submission exists.
+- Before production, add authentication, TLS, rate limiting, managed secrets, backups, and database migrations.
+- Later, approval must be bound to immutable job, recipient and document versions, and invalidated if any of them change.
+- Do not expose this development stack directly to the public internet.
