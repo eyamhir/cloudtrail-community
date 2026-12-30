@@ -62,6 +62,8 @@ Choose **Prepare application** and paste missing job details. Cloudtrail looks f
 
 Review the one-page CV selection, letter and message. The PDF layout uses embedded Latin fonts. The editor may omit items from long profiles to fit one page. Oversized edits must be shortened before export. Editable Word copies can paginate differently. **Download draft + 2 PDFs** produces an unsent .eml file containing your current edits. Open it in a compatible desktop client and use Edit as new if needed. Cloudtrail has no send action.
 
+When Tanitjobs is unavailable, the app can use a dated public job URL index for up to seven days. The app retries the live index on each uncached search. To update the fallback before a release, run `python -c "from app.board_index import save_public_index; print(save_public_index())"` in the backend folder with the dependencies installed. It stores only the date and public vacancy paths.
+
 ### Optional Gmail sync for public accounts
 
 1. Create job alerts on your boards, including LinkedIn and Indeed. In Gmail, apply the label **JobAlerts** to alert emails and set filters for future alerts.
