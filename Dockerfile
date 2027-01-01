@@ -11,6 +11,7 @@ COPY --from=source /source/frontend/ ./
 RUN npm run build
 
 FROM python:3.12-slim
+RUN apt-get update && apt-get install -y --no-install-recommends tesseract-ocr-eng tesseract-ocr-fra tesseract-ocr && rm -rf /var/lib/apt/lists/*
 ENV PYTHONDONTWRITEBYTECODE=1 PYTHONUNBUFFERED=1 PORT=8000 REQUIRE_APP_LOGIN=true
 WORKDIR /app
 COPY --from=source /source/backend/requirements.txt ./
@@ -21,4 +22,3 @@ RUN useradd --system --create-home cloudtrail && chown cloudtrail /app
 USER cloudtrail
 EXPOSE 8000
 CMD ["sh", "-c", "exec uvicorn app.main:app --host 0.0.0.0 --port \"${PORT}\""]
-

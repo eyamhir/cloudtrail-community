@@ -4,7 +4,17 @@ Cloudtrail is an MIT-licensed job search workspace. It imports text-based PDF an
 
 ## Public accounts
 
-Set `PUBLIC_SIGNUP=true` to enable individual accounts and sign-up. Set `SECURE_SESSION_COOKIE=true` on an HTTPS deployment. Use a fresh PostgreSQL database for hosting this edition separately from a personal deployment. Accounts use usernames and passwords and have no password recovery flow. Each user has a private profile and tracker.
+Set `PUBLIC_SIGNUP=true` to enable individual accounts and sign-up. Set `SECURE_SESSION_COOKIE=true` on an HTTPS deployment. Use a separate PostgreSQL database for the public edition. Each user has a private profile and tracker.
+
+### Email sign-in and account security
+
+Set `PUBLIC_APP_URL` to the public HTTPS origin, `AUTH_SECRET` to a stable random secret of at least 32 characters, `AUTH_RESEND_KEY` to a sending-only API key, and `AUTH_FROM_EMAIL` to an address on a verified sending domain. Set these in the hosting environment. For local HTTPS testing, use the origin that actually serves the UI. Keep the secret stable across restarts. It protects codes and authenticator keys.
+
+The email settings activate verified email registration, password recovery and security emails. Existing username accounts use **Ancien compte avec nom d’utilisateur** once, then **Account settings → Vérifier mon email** to link their existing workspace. The database adds separate tables for email identities, temporary challenges, and attempt limits. User IDs, CVs, and saved applications stay attached to the same accounts. Legacy password hashes upgrade when checked successfully.
+
+Verification codes expire after 10 minutes and reset links after 30 minutes. Both are consumed on successful use. Resetting the password closes every session and requires a second factor if enabled. In **Activer la 2FA**, enter the displayed key into a time-based authenticator and save the one-time backup codes when prompted.
+
+Before enabling this on your public service, test an actual signup, reset email, and security alert with the configured sender. Delivery failures are logged without addresses, credentials, or codes. A user can request a fresh code if an email fails to arrive.
 
 Users review the suggested job title and can add a location. Saving the CV automatically searches remote feeds, a limited public index of Tanitjobs and Welcome to the Jungle listings, and the member’s synced job alerts. No Brave key is required. Public mode excludes the operator’s mailbox and Brave credentials.
 
@@ -59,6 +69,8 @@ docker compose run --rm api pytest
 ## Find matching jobs
 
 Choose **Prepare application** and paste missing job details. Cloudtrail looks for published recruiting addresses in the description and structured job details on supported public pages. Verify any suggested recipient. If there is no email, enter a verified address or use the original application form.
+
+Open **Vérifier d’autres sources** to add an announcement screenshot or document, copy visible comments or profile text, or enter the official company site. Cloudtrail checks bounded public Contact and Careers pages on that HTTPS site where robots rules permit. It displays each distinct email with its sources and links. It does not construct addresses from names. The Docker images include English and French OCR for PNG and JPEG. PDF attachments need a text layer. When a board hides content or requires account access, open the page in your browser and paste the relevant text with its link.
 
 Review the one-page CV selection, letter and message. The PDF layout uses embedded Latin fonts. The editor may omit items from long profiles to fit one page. Oversized edits must be shortened before export. Editable Word copies can paginate differently. **Download draft + 2 PDFs** produces an unsent .eml file containing your current edits. Open it in a compatible desktop client and use Edit as new if needed. Cloudtrail has no send action.
 
